@@ -1,0 +1,59 @@
+import type { GameState } from './game'
+import type { Player } from './players'
+
+export interface Config {
+  turnSeconds: number
+  keepAwake: boolean
+}
+
+export const TURN_OPTIONS: { seconds: number; label: string }[] = [
+  { seconds: 30, label: '30 segundos' },
+  { seconds: 60, label: '1 minuto' },
+  { seconds: 90, label: '1 minuto 30 s' },
+  { seconds: 120, label: '2 minutos' },
+  { seconds: 180, label: '3 minutos' },
+  { seconds: 300, label: '5 minutos' },
+]
+
+export const DEFAULT_CONFIG: Config = { turnSeconds: 60, keepAwake: true }
+
+const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null
+
+export function isConfig(v: unknown): v is Config {
+  return (
+    isObject(v) &&
+    typeof v.turnSeconds === 'number' &&
+    TURN_OPTIONS.some((o) => o.seconds === v.turnSeconds) &&
+    typeof v.keepAwake === 'boolean'
+  )
+}
+
+function isPlayer(v: unknown): v is Player {
+  return (
+    isObject(v) &&
+    typeof v.id === 'string' &&
+    typeof v.name === 'string' &&
+    typeof v.colorIndex === 'number'
+  )
+}
+
+export function isPlayers(v: unknown): v is Player[] {
+  return Array.isArray(v) && v.every(isPlayer)
+}
+
+export function isGameState(v: unknown): v is GameState {
+  return (
+    isObject(v) &&
+    isPlayers(v.players) &&
+    v.players.length >= 2 &&
+    typeof v.turnMs === 'number' &&
+    typeof v.currentIndex === 'number' &&
+    v.currentIndex >= 0 &&
+    v.currentIndex < v.players.length &&
+    typeof v.turn === 'number' &&
+    typeof v.remainingMs === 'number' &&
+    typeof v.paused === 'boolean' &&
+    Array.isArray(v.history) &&
+    v.history.every((i) => typeof i === 'number')
+  )
+}

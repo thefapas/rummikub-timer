@@ -1,1 +1,167 @@
 @import 'tailwindcss';
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource-variable/space-grotesk';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-display: 'Space Grotesk Variable', 'Inter', system-ui, sans-serif;
+
+  --color-table: var(--table);
+  --color-tile: var(--tile);
+  --color-tile-edge: var(--tile-edge);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-field: var(--field);
+
+  --color-pc-red: var(--pc-red);
+  --color-pc-blue: var(--pc-blue);
+  --color-pc-ink: var(--pc-ink);
+  --color-pc-amber: var(--pc-amber);
+  --color-pc-green: var(--pc-green);
+  --color-pc-violet: var(--pc-violet);
+  --color-pc-teal: var(--pc-teal);
+  --color-pc-rose: var(--pc-rose);
+
+  --color-warn: #d98a1d;
+  --color-danger: #c8362f;
+}
+
+:root {
+  color-scheme: light;
+  --table: #dcd5c3;
+  --tile: #f8f3e6;
+  --tile-edge: #cfc5aa;
+  --ink: #23211e;
+  --muted: #6d675a;
+  --line: #d9cfb4;
+  --field: #efe8d4;
+  --shadow: rgb(60 45 20 / 0.22);
+  --pc-red: #c8362f;
+  --pc-blue: #1f5fa8;
+  --pc-ink: #2a2825;
+  --pc-amber: #dc8f1f;
+  --pc-green: #2f8f57;
+  --pc-violet: #7d4bb0;
+  --pc-teal: #1f8f93;
+  --pc-rose: #d4568a;
+}
+
+.dark {
+  color-scheme: dark;
+  --table: #1c1b19;
+  --tile: #35332f;
+  --tile-edge: #131211;
+  --ink: #f3ecdb;
+  --muted: #a59e8d;
+  --line: #48453f;
+  --field: #2a2926;
+  --shadow: rgb(0 0 0 / 0.5);
+  --pc-red: #ea5a50;
+  --pc-blue: #5b9be0;
+  --pc-ink: #bdb6a4;
+  --pc-amber: #f0aa3f;
+  --pc-green: #55c07f;
+  --pc-violet: #a67ad8;
+  --pc-teal: #4cc3c7;
+  --pc-rose: #ee7fae;
+}
+
+html,
+body {
+  background: var(--table);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+body {
+  /* subtle felt-like grain on the table */
+  background-image: radial-gradient(rgb(0 0 0 / 0.045) 1px, transparent 1px);
+  background-size: 6px 6px;
+}
+
+/* A raised plastic tile. */
+.tile {
+  background: var(--tile);
+  border-radius: 1rem;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.55),
+    0 4px 0 var(--tile-edge),
+    0 10px 18px var(--shadow);
+}
+
+/* A tile you can press. */
+.tile-btn {
+  transition:
+    transform 80ms ease,
+    box-shadow 80ms ease,
+    opacity 120ms;
+}
+.tile-btn:not(:disabled):active {
+  transform: translateY(3px);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.4),
+    0 1px 0 var(--tile-edge),
+    0 3px 6px var(--shadow);
+}
+.tile-btn:disabled {
+  opacity: 0.45;
+}
+
+.tile-ink {
+  background: #23211e;
+  color: #f8f3e6;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.18),
+    0 4px 0 #0a0908,
+    0 10px 18px var(--shadow);
+}
+.tile-ink:not(:disabled):active {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    0 1px 0 #0a0908,
+    0 3px 6px var(--shadow);
+}
+.dark .tile-ink {
+  background: #f3ecdb;
+  color: #1c1b19;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.7),
+    0 4px 0 #a39a80,
+    0 10px 18px var(--shadow);
+}
+.dark .tile-ink:not(:disabled):active {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.5),
+    0 1px 0 #a39a80,
+    0 3px 6px var(--shadow);
+}
+
+@keyframes tile-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+.pulse-tile {
+  animation: tile-pulse 0.8s ease-in-out infinite;
+}
+
+dialog::backdrop {
+  background: rgb(15 12 8 / 0.55);
+  backdrop-filter: blur(2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse-tile {
+    animation: none;
+  }
+  .tile-btn {
+    transition: none;
+  }
+}

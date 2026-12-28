@@ -1,0 +1,123 @@
+import { useEffect, useReducer, useRef, useState } from 'react'
+import { Pause, Play, SkipForward, Undo2, Users, X } from 'lucide-react'
+import {
+  currentPlayer,
+  gameReducer,
+  remainingFraction,
+  upcomingPlayers,
+  type GameState,
+} from '../../domain/game'
+import { useTurnTimer } from '../../hooks/useTurnTimer'
+import { useWakeLock } from '../../hooks/useWakeLock'
+import { playTick, playTimeUp, unlockAudio } from '../../lib/alert'
+import { Button } from '../ui/Button'
+import { ConfirmDialog } from '../ui/ConfirmDialog'
+import { IconButton } from '../ui/IconButton'
+import { PlayerTile } from '../ui/PlayerTile'
+import { TileCountdown } from './TileCountdown'
+import { TileProgress } from './TileProgress'
+import { UpcomingPlayers } from './UpcomingPlayers'
+
+interface Props {
+  initial: GameState
+  keepAwake: boolean
+  onPersist: (state: GameState) => void
+  onExit: () => void
+}
+
+export function GameScreen({ initial, keepAwake, onPersist, onExit }: Props) {
+  const [state, dispatch] = useReducer(gameReducer, initial)
+  const [confirmExit, setConfirmExit] = useState(false)
+
+  useTurnTimer(state, dispatch)
+  useWakeLock(keepAwake && !state.paused)
+
+  const player = currentPlayer(state)
+  const upcoming = upcomingPlayers(state)
+  const fraction = remainingFraction(state)
+  const tone = fraction < 0.1 ? 'danger' : fraction < 0.25 ? 'warn' : 'ok'
+  const secondsLeft = Math.ceil(state.remainingMs / 1000)
+
+  // Persist about once a second (and on every turn/pause change) so a reload can resume.
+  useEffect(() => {
+    onPersist(state)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentionally keyed to coarse changes
+  }, [secondsLeft, state.paused, state.turn, state.currentIndex])
+
+  // Ticks during the last three seconds.
+  const prevSeconds = useRef(secondsLeft)
+  useEffect(() => {
+    if (!state.paused && secondsLeft < prevSeconds.current && secondsLeft >= 1 && secondsLeft <= 3) {
+      playTick()
+    }
+    prevSeconds.current = secondsLeft
+  }, [secondsLeft, state.paused])
+
+  // Time's up: alarm and pass the turn.
+  useEffect(() => {
+    if (!state.paused && state.remainingMs <= 0) {
+      playTimeUp()
+      dispatch({ type: 'next' })
+    }
+  }, [state.paused, state.remainingMs])
+
+  return (
+    <div onPointerDown={unlockAudio} className="mx-auto flex min-h-dvh max-w-md flex-col gap-5 px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+      <header className="flex items-center justify-between gap-3">
+        <div>
+          <h1 className="font-display text-xl leading-none font-bold tracking-tight uppercase">Rummikub Timer</h1>
+          <p className="mt-1.5 flex items-center gap-1.5 text-sm text-muted">
+            <Users size={16} /> {state.players.length} jugadores
+          </p>
+        </div>
+        <IconButton label="Salir del juego" danger onClick={() => setConfirmExit(true)}>
+          <X size={22} />
+        </IconButton>
+      </header>
+
+      <section className="tile flex flex-col items-center gap-5 px-4 py-6" aria-live="polite">
+        <div className="flex flex-col items-center gap-3">
+          <span className="text-sm font-semibold tracking-wide text-muted uppercase">Turno de</span>
+          <div className="flex items-center gap-3">
+            <PlayerTile player={player} size="lg" />
+            <span className="max-w-[10ch] truncate font-display text-4xl font-bold">{player.name}</span>
+          </div>
+        </div>
+
+        <TileCountdown remainingMs={state.remainingMs} tone={tone} paused={state.paused} />
+        <div className="w-full">
+          <TileProgress fraction={fraction} tone={tone} />
+        </div>
+
+        <p className="text-sm text-muted">
+          {state.paused ? 'En pausa' : `Turno ${state.turn}`} · {state.turnMs / 1000} s por turno
+        </p>
+      </section>
+
+      <div className="grid grid-cols-2 gap-3">
+        <Button onClick={() => dispatch({ type: state.paused ? 'resume' : 'pause' })}>
+          {state.paused ? <Play size={20} fill="currentColor" /> : <Pause size={20} fill="currentColor" />}
+          {state.paused ? 'Reanudar' : 'Pausar'}
+        </Button>
+        <Button variant="primary" onClick={() => dispatch({ type: 'next' })}>
+          <SkipForward size={20} fill="currentColor" /> Siguiente
+        </Button>
+      </div>
+
+      <Button variant="ghost" disabled={state.history.length === 0} onClick={() => dispatch({ type: 'undo' })}>
+        <Undo2 size={20} /> Deshacer turno
+      </Button>
+
+      <UpcomingPlayers players={upcoming} />
+
+      <ConfirmDialog
+        open={confirmExit}
+        title="¿Salir del juego?"
+        message="Se perderá el turno actual. Tus jugadores y ajustes se conservan."
+        confirmLabel="Salir"
+        onCancel={() => setConfirmExit(false)}
+        onConfirm={onExit}
+      />
+    </div>
+  )
+}

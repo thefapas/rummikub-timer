@@ -65,7 +65,7 @@ export function GameScreen({ initial, keepAwake, onPersist, onExit }: Props) {
     <div onPointerDown={unlockAudio} className="mx-auto flex min-h-dvh max-w-md flex-col gap-5 px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
       <header className="flex items-center justify-between gap-3">
         <div>
-          <h1 className="font-display text-xl leading-none font-bold tracking-tight uppercase">Rummikub Timer</h1>
+          <h1 className="font-display text-xl leading-none font-bold tracking-wide uppercase">Rummikub Timer</h1>
           <p className="mt-1.5 flex items-center gap-1.5 text-sm text-muted">
             <Users size={16} /> {state.players.length} jugadores
           </p>
@@ -75,10 +75,10 @@ export function GameScreen({ initial, keepAwake, onPersist, onExit }: Props) {
         </IconButton>
       </header>
 
-      <section className="tile flex flex-col items-center gap-5 px-4 py-6" aria-live="polite">
+      <section className="tile flex flex-col items-center gap-5 px-4 py-6">
         <div className="flex flex-col items-center gap-3">
           <span className="text-sm font-semibold tracking-wide text-muted uppercase">Turno de</span>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3" aria-live="polite">
             <PlayerTile player={player} size="lg" />
             <span className="max-w-[10ch] truncate font-display text-4xl font-bold">{player.name}</span>
           </div>

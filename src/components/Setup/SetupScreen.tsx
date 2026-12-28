@@ -32,7 +32,7 @@ export function SetupScreen({ players, onPlayersChange, config, onConfigChange, 
               <span key={c} className="size-3 rounded-sm" style={{ background: `var(--pc-${c})` }} />
             ))}
           </div>
-          <h1 className="font-display text-3xl leading-none font-bold tracking-tight uppercase">
+          <h1 className="font-display text-3xl leading-none font-bold tracking-wide uppercase">
             Rummikub <span className="text-muted">Timer</span>
           </h1>
           <p className="mt-2 text-sm text-muted">Configura jugadores y ajustes del juego</p>

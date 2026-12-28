@@ -5,3 +5,7 @@ dev-dist/
 .envrc.local
 tmp/
 .DS_Store
+!.envrc
+!.envrc.local.example
+!CLAUDE.md
+!AGENTS.md

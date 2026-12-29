@@ -58,6 +58,18 @@ export function isPlayers(v: unknown): v is Player[] {
   return Array.isArray(v) && v.every(isPlayer)
 }
 
+function isRoundResult(v: unknown, playerCount: number): boolean {
+  return (
+    isObject(v) &&
+    typeof v.winnerIndex === 'number' &&
+    v.winnerIndex >= 0 &&
+    v.winnerIndex < playerCount &&
+    Array.isArray(v.points) &&
+    v.points.length === playerCount &&
+    v.points.every((p) => typeof p === 'number')
+  )
+}
+
 export function isGameState(v: unknown): v is GameState {
   return (
     isObject(v) &&
@@ -71,6 +83,16 @@ export function isGameState(v: unknown): v is GameState {
     typeof v.remainingMs === 'number' &&
     typeof v.paused === 'boolean' &&
     Array.isArray(v.history) &&
-    v.history.every((i) => typeof i === 'number')
+    v.history.every((i) => typeof i === 'number') &&
+    typeof v.rounds === 'number' &&
+    Number.isInteger(v.rounds) &&
+    v.rounds >= 1 &&
+    typeof v.round === 'number' &&
+    Number.isInteger(v.round) &&
+    v.round >= 1 &&
+    v.round <= v.rounds &&
+    (v.phase === 'playing' || v.phase === 'roundOver' || v.phase === 'finished') &&
+    Array.isArray(v.results) &&
+    v.results.every((r) => isRoundResult(r, (v.players as Player[]).length))
   )
 }

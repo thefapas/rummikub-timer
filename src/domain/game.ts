@@ -1,15 +1,29 @@
 import type { Player } from './players'
 
+export type Phase = 'playing' | 'roundOver' | 'finished'
+
+/** Points scored in one finished round, aligned with `GameState.players`. */
+export interface RoundResult {
+  winnerIndex: number
+  points: number[]
+}
+
 export interface GameState {
   players: Player[]
   turnMs: number
   currentIndex: number
-  /** Global, 1-based turn counter. */
+  /** 1-based turn counter within the current round. */
   turn: number
   remainingMs: number
   paused: boolean
-  /** Player indexes of previous turns, most recent last (used by undo). */
+  /** Player indexes of previous turns in this round, most recent last (used by undo). */
   history: number[]
+  /** Total rounds to play. */
+  rounds: number
+  /** 1-based number of the round in progress (or just finished). */
+  round: number
+  results: RoundResult[]
+  phase: Phase
 }
 
 export type GameAction =
@@ -18,9 +32,13 @@ export type GameAction =
   | { type: 'pause' }
   | { type: 'resume' }
   | { type: 'sync'; remainingMs: number }
+  /** The current player went out. `penalties` holds each player's leftover tile sum (winner's entry ignored). */
+  | { type: 'rummi'; penalties: number[] }
+  | { type: 'nextRound' }
 
-export function createGame(players: Player[], turnSeconds: number): GameState {
+export function createGame(players: Player[], turnSeconds: number, rounds: number): GameState {
   if (players.length < 2) throw new Error('Se necesitan al menos 2 jugadores')
+  if (!Number.isInteger(rounds) || rounds < 1) throw new Error('Se necesita al menos 1 partida')
   const turnMs = turnSeconds * 1000
   return {
     players,
@@ -30,11 +48,51 @@ export function createGame(players: Player[], turnSeconds: number): GameState {
     remainingMs: turnMs,
     paused: false,
     history: [],
+    rounds,
+    round: 1,
+    results: [],
+    phase: 'playing',
   }
 }
 
+const sanitizePenalty = (n: number) => (Number.isFinite(n) ? Math.max(0, Math.round(n)) : 0)
+
+/** Official scoring: losers lose their tile sum, the winner gains the sum of all of them. */
+export function scoreRound(winnerIndex: number, penalties: number[], playerCount: number): RoundResult {
+  const losses = Array.from({ length: playerCount }, (_, i) =>
+    i === winnerIndex ? 0 : sanitizePenalty(penalties[i] ?? 0),
+  )
+  const gain = losses.reduce((a, b) => a + b, 0)
+  return { winnerIndex, points: losses.map((l, i) => (i === winnerIndex ? gain : 0 - l)) }
+}
+
 export function gameReducer(state: GameState, action: GameAction): GameState {
+  if (action.type === 'nextRound') {
+    if (state.phase !== 'roundOver') return state
+    return {
+      ...state,
+      round: state.round + 1,
+      currentIndex: state.round % state.players.length,
+      turn: 1,
+      remainingMs: state.turnMs,
+      paused: false,
+      history: [],
+      phase: 'playing',
+    }
+  }
+  if (state.phase !== 'playing') return state
+
   switch (action.type) {
+    case 'rummi':
+      return {
+        ...state,
+        results: [
+          ...state.results,
+          scoreRound(state.currentIndex, action.penalties, state.players.length),
+        ],
+        phase: state.round >= state.rounds ? 'finished' : 'roundOver',
+        paused: true,
+      }
     case 'next':
       return {
         ...state,
@@ -72,6 +130,18 @@ export function upcomingPlayers(state: GameState): Player[] {
     { length: players.length - 1 },
     (_, i) => players[(currentIndex + 1 + i) % players.length],
   )
+}
+
+/** Running score of every player, aligned with `state.players`. */
+export function totals(state: GameState): number[] {
+  return state.players.map((_, i) => state.results.reduce((sum, r) => sum + r.points[i], 0))
+}
+
+/** Players with the highest total (several when tied). */
+export function leaders(state: GameState): Player[] {
+  const t = totals(state)
+  const best = Math.max(...t)
+  return state.players.filter((_, i) => t[i] === best)
 }
 
 export function currentPlayer(state: GameState): Player {

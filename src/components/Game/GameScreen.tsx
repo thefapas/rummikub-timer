@@ -1,5 +1,5 @@
 import { useEffect, useReducer, useRef, useState } from 'react'
-import { Pause, Play, SkipForward, Undo2, Users, X } from 'lucide-react'
+import { Pause, Play, SkipForward, Trophy, Undo2, Users, X } from 'lucide-react'
 import {
   currentPlayer,
   gameReducer,
@@ -14,6 +14,7 @@ import { Button } from '../ui/Button'
 import { ConfirmDialog } from '../ui/ConfirmDialog'
 import { IconButton } from '../ui/IconButton'
 import { PlayerTile } from '../ui/PlayerTile'
+import { RummiDialog } from './RummiDialog'
 import { TileCountdown } from './TileCountdown'
 import { TileProgress } from './TileProgress'
 import { UpcomingPlayers } from './UpcomingPlayers'
@@ -28,6 +29,9 @@ interface Props {
 export function GameScreen({ initial, keepAwake, onPersist, onExit }: Props) {
   const [state, dispatch] = useReducer(gameReducer, initial)
   const [confirmExit, setConfirmExit] = useState(false)
+  const [rummiOpen, setRummiOpen] = useState(false)
+  // Remembers whether opening the Rummi dialog is what paused the clock.
+  const pausedByDialog = useRef(false)
 
   useTurnTimer(state, dispatch)
   useWakeLock(keepAwake && !state.paused)
@@ -42,7 +46,7 @@ export function GameScreen({ initial, keepAwake, onPersist, onExit }: Props) {
   useEffect(() => {
     onPersist(state)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- intentionally keyed to coarse changes
-  }, [secondsLeft, state.paused, state.turn, state.currentIndex])
+  }, [secondsLeft, state.paused, state.turn, state.currentIndex, state.phase, state.round])
 
   // Ticks during the last three seconds.
   const prevSeconds = useRef(secondsLeft)
@@ -61,6 +65,24 @@ export function GameScreen({ initial, keepAwake, onPersist, onExit }: Props) {
     }
   }, [state.paused, state.remainingMs])
 
+  const openRummi = () => {
+    pausedByDialog.current = !state.paused
+    if (!state.paused) dispatch({ type: 'pause' })
+    setRummiOpen(true)
+  }
+
+  const cancelRummi = () => {
+    setRummiOpen(false)
+    if (pausedByDialog.current) dispatch({ type: 'resume' })
+    pausedByDialog.current = false
+  }
+
+  const confirmRummi = (penalties: number[]) => {
+    pausedByDialog.current = false
+    setRummiOpen(false)
+    dispatch({ type: 'rummi', penalties })
+  }
+
   return (
     <div
       onPointerDown={unlockAudio}
@@ -70,12 +92,17 @@ export function GameScreen({ initial, keepAwake, onPersist, onExit }: Props) {
         <div>
           <h1 className="font-display text-lg leading-none font-bold tracking-wide uppercase">Rummikub Timer</h1>
           <p className="mt-1 flex items-center gap-1.5 text-xs text-muted">
-            <Users size={14} /> {state.players.length} jugadores
+            <Users size={14} /> Partida {state.round} de {state.rounds} · {state.players.length} jugadores
           </p>
         </div>
-        <IconButton label="Salir del juego" danger size="sm" onClick={() => setConfirmExit(true)}>
-          <X size={20} />
-        </IconButton>
+        <div className="flex gap-2">
+          <IconButton label="Rummi: terminar la partida" size="sm" onClick={openRummi}>
+            <Trophy size={20} />
+          </IconButton>
+          <IconButton label="Salir del juego" danger size="sm" onClick={() => setConfirmExit(true)}>
+            <X size={20} />
+          </IconButton>
+        </div>
       </header>
 
       {/* The card is a size container: everything inside scales with the space left. */}
@@ -130,10 +157,18 @@ export function GameScreen({ initial, keepAwake, onPersist, onExit }: Props) {
         <UpcomingPlayers players={upcoming} />
       </div>
 
+      <RummiDialog
+        open={rummiOpen}
+        players={state.players}
+        winnerIndex={state.currentIndex}
+        onCancel={cancelRummi}
+        onConfirm={confirmRummi}
+      />
+
       <ConfirmDialog
         open={confirmExit}
         title="¿Salir del juego?"
-        message="Se perderá el turno actual. Tus jugadores y ajustes se conservan."
+        message="Se perderá el marcador de este juego. Tus jugadores y ajustes se conservan."
         confirmLabel="Salir"
         onCancel={() => setConfirmExit(false)}
         onConfirm={onExit}

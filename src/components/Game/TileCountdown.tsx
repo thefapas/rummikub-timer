@@ -8,7 +8,11 @@ interface Props {
 
 const toneColor = { ok: 'var(--ink)', warn: 'var(--color-warn)', danger: 'var(--color-danger)' } as const
 
-/** mm:ss shown as four digit tiles, like a flip clock made of Rummikub tiles. */
+/**
+ * mm:ss as four digit tiles, like a flip clock made of Rummikub tiles.
+ * Sized in container units (the parent card is a size container) so it
+ * shrinks to fit whatever height the screen leaves.
+ */
 export function TileCountdown({ remainingMs, tone, paused }: Props) {
   const clock = formatClock(remainingMs)
   const [m1, m2, , s1, s2] = clock
@@ -18,18 +22,16 @@ export function TileCountdown({ remainingMs, tone, paused }: Props) {
     <div
       role="timer"
       aria-label={spoken}
-      className={`flex items-center justify-center gap-1.5 ${paused ? 'opacity-60' : ''} ${tone === 'danger' && !paused ? 'pulse-tile' : ''}`}
+      className={`flex items-center justify-center gap-[calc(var(--dw)*0.08)] [--dw:min(20cqw,22cqh)] ${paused ? 'opacity-60' : ''} ${tone === 'danger' && !paused ? 'pulse-tile' : ''}`}
       style={{ color: toneColor[tone] }}
     >
-      {[m1, m2].map((d, i) => (
-        <Digit key={`m${i}`} value={d} />
-      ))}
-      <span aria-hidden="true" className="px-0.5 font-display text-5xl font-bold">
+      <Digit value={m1} />
+      <Digit value={m2} />
+      <span aria-hidden="true" className="font-display font-bold" style={{ fontSize: 'calc(var(--dw) * 0.7)' }}>
         :
       </span>
-      {[s1, s2].map((d, i) => (
-        <Digit key={`s${i}`} value={d} />
-      ))}
+      <Digit value={s1} />
+      <Digit value={s2} />
     </div>
   )
 }
@@ -38,7 +40,8 @@ function Digit({ value }: { value: string }) {
   return (
     <span
       aria-hidden="true"
-      className="tile grid aspect-[3/4] w-[min(17vw,4.75rem)] place-items-center font-display text-[min(13vw,3.75rem)] leading-none font-bold tabular-nums"
+      className="tile grid aspect-[3/4] w-[var(--dw)] place-items-center font-display leading-none font-bold tabular-nums"
+      style={{ fontSize: 'calc(var(--dw) * 0.78)' }}
     >
       {value}
     </span>

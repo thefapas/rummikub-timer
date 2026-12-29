@@ -17,7 +17,7 @@ export function TileProgress({ fraction, tone }: Props) {
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Math.round(fraction * 100)}
-      className="flex h-6 gap-[3px]"
+      className="flex h-[clamp(0.625rem,4cqh,1.5rem)] w-full gap-[3px]"
     >
       {Array.from({ length: SEGMENTS }, (_, i) => (
         <span

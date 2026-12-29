@@ -62,53 +62,73 @@ export function GameScreen({ initial, keepAwake, onPersist, onExit }: Props) {
   }, [state.paused, state.remainingMs])
 
   return (
-    <div onPointerDown={unlockAudio} className="mx-auto flex min-h-dvh max-w-md flex-col gap-5 px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-      <header className="flex items-center justify-between gap-3">
+    <div
+      onPointerDown={unlockAudio}
+      className="mx-auto flex h-dvh max-w-md flex-col gap-[clamp(0.5rem,1.6dvh,1.25rem)] overflow-hidden px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+    >
+      <header className="flex shrink-0 items-center justify-between gap-3">
         <div>
-          <h1 className="font-display text-xl leading-none font-bold tracking-wide uppercase">Rummikub Timer</h1>
-          <p className="mt-1.5 flex items-center gap-1.5 text-sm text-muted">
-            <Users size={16} /> {state.players.length} jugadores
+          <h1 className="font-display text-lg leading-none font-bold tracking-wide uppercase">Rummikub Timer</h1>
+          <p className="mt-1 flex items-center gap-1.5 text-xs text-muted">
+            <Users size={14} /> {state.players.length} jugadores
           </p>
         </div>
-        <IconButton label="Salir del juego" danger onClick={() => setConfirmExit(true)}>
-          <X size={22} />
+        <IconButton label="Salir del juego" danger size="sm" onClick={() => setConfirmExit(true)}>
+          <X size={20} />
         </IconButton>
       </header>
 
-      <section className="tile flex flex-col items-center gap-5 px-4 py-6">
-        <div className="flex flex-col items-center gap-3">
-          <span className="text-sm font-semibold tracking-wide text-muted uppercase">Turno de</span>
-          <div className="flex items-center gap-3" aria-live="polite">
-            <PlayerTile player={player} size="lg" />
-            <span className="max-w-[10ch] truncate font-display text-4xl font-bold">{player.name}</span>
+      {/* The card is a size container: everything inside scales with the space left. */}
+      <section className="turn-card tile min-h-0 flex-1 p-3">
+        <div className="flex h-full flex-col items-center justify-evenly">
+          <span className="turn-label text-xs font-semibold tracking-wide text-muted uppercase">Turno de</span>
+          <div
+            className="flex max-w-full items-center gap-[calc(var(--th)*0.2)] [--th:min(20cqh,30cqw)]"
+            aria-live="polite"
+          >
+            <PlayerTile player={player} size="fluid" />
+            <span
+              className="min-w-0 truncate font-display font-bold"
+              style={{ fontSize: 'calc(var(--th) * 0.55)' }}
+            >
+              {player.name}
+            </span>
           </div>
-        </div>
 
-        <TileCountdown remainingMs={state.remainingMs} tone={tone} paused={state.paused} />
-        <div className="w-full">
+          <TileCountdown remainingMs={state.remainingMs} tone={tone} paused={state.paused} />
           <TileProgress fraction={fraction} tone={tone} />
-        </div>
 
-        <p className="text-sm text-muted">
-          {state.paused ? 'En pausa' : `Turno ${state.turn}`} · {state.turnMs / 1000} s por turno
-        </p>
+          <p className="text-xs text-muted">
+            {state.paused ? 'En pausa' : `Turno ${state.turn}`} · {state.turnMs / 1000} s por turno
+          </p>
+        </div>
       </section>
 
-      <div className="grid grid-cols-2 gap-3">
-        <Button onClick={() => dispatch({ type: state.paused ? 'resume' : 'pause' })}>
-          {state.paused ? <Play size={20} fill="currentColor" /> : <Pause size={20} fill="currentColor" />}
+      <div className="grid shrink-0 grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)] gap-2.5">
+        <IconButton
+          label="Deshacer turno"
+          size="free"
+          className="min-h-13 w-12"
+          disabled={state.history.length === 0}
+          onClick={() => dispatch({ type: 'undo' })}
+        >
+          <Undo2 size={22} />
+        </IconButton>
+        <Button
+          className="min-h-13 px-2 text-base"
+          onClick={() => dispatch({ type: state.paused ? 'resume' : 'pause' })}
+        >
+          {state.paused ? <Play size={20} fill="currentColor" className="max-[340px]:hidden" /> : <Pause size={20} fill="currentColor" className="max-[340px]:hidden" />}
           {state.paused ? 'Reanudar' : 'Pausar'}
         </Button>
-        <Button variant="primary" onClick={() => dispatch({ type: 'next' })}>
-          <SkipForward size={20} fill="currentColor" /> Siguiente
+        <Button variant="primary" className="min-h-13 px-2 text-base" onClick={() => dispatch({ type: 'next' })}>
+          <SkipForward size={20} fill="currentColor" className="max-[340px]:hidden" /> Siguiente
         </Button>
       </div>
 
-      <Button variant="ghost" disabled={state.history.length === 0} onClick={() => dispatch({ type: 'undo' })}>
-        <Undo2 size={20} /> Deshacer turno
-      </Button>
-
-      <UpcomingPlayers players={upcoming} />
+      <div className="shrink-0">
+        <UpcomingPlayers players={upcoming} />
+      </div>
 
       <ConfirmDialog
         open={confirmExit}

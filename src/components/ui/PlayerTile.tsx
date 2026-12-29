@@ -4,9 +4,12 @@ const sizes = {
   sm: 'h-10 w-8 rounded-md text-lg gap-0.5 pt-0.5',
   md: 'h-14 w-11 rounded-lg text-2xl gap-0.5 pt-1',
   lg: 'h-20 w-16 rounded-xl text-4xl gap-1 pt-1.5',
+  /** Sized from the --th custom property (set by a parent, usually in container units). */
+  fluid:
+    'h-[var(--th)] w-[calc(var(--th)*0.75)] rounded-xl text-[length:calc(var(--th)*0.5)] gap-[calc(var(--th)*0.06)] pt-[calc(var(--th)*0.06)]',
 } as const
 
-const dots = { sm: 'size-1.5', md: 'size-2', lg: 'size-3' } as const
+const dots = { sm: 'size-1.5', md: 'size-2', lg: 'size-3', fluid: 'size-[calc(var(--th)*0.14)]' } as const
 
 interface Props {
   player: Pick<Player, 'name' | 'colorIndex'>

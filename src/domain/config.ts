@@ -3,6 +3,8 @@ import type { Player } from './players'
 
 export interface Config {
   turnSeconds: number
+  /** Number of games (rounds) played before the overall winner is declared. */
+  rounds: number
   keepAwake: boolean
 }
 
@@ -15,7 +17,19 @@ export const TURN_OPTIONS: { seconds: number; label: string }[] = [
   { seconds: 300, label: '5 minutos' },
 ]
 
-export const DEFAULT_CONFIG: Config = { turnSeconds: 60, keepAwake: true }
+export const MAX_ROUNDS = 10
+
+export const ROUND_OPTIONS: { rounds: number; label: string }[] = Array.from(
+  { length: MAX_ROUNDS },
+  (_, i) => ({ rounds: i + 1, label: i === 0 ? '1 partida' : `${i + 1} partidas` }),
+)
+
+export const DEFAULT_CONFIG: Config = { turnSeconds: 60, rounds: 3, keepAwake: true }
+
+/** Fills in options missing from configs saved by older versions. */
+export function withDefaults(config: Config): Config {
+  return { ...DEFAULT_CONFIG, ...config }
+}
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null
 
@@ -24,6 +38,9 @@ export function isConfig(v: unknown): v is Config {
     isObject(v) &&
     typeof v.turnSeconds === 'number' &&
     TURN_OPTIONS.some((o) => o.seconds === v.turnSeconds) &&
+    // `rounds` is optional so configs saved before it existed still load.
+    (v.rounds === undefined ||
+      (typeof v.rounds === 'number' && ROUND_OPTIONS.some((o) => o.rounds === v.rounds))) &&
     typeof v.keepAwake === 'boolean'
   )
 }

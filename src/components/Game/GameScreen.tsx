@@ -115,14 +115,14 @@ export function GameScreen({ initial, keepAwake, onPersist, onExit }: Props) {
           <Undo2 size={22} />
         </IconButton>
         <Button
-          className="min-h-13 px-2 text-base"
+          className="min-h-13 gap-1.5 px-2 text-base"
           onClick={() => dispatch({ type: state.paused ? 'resume' : 'pause' })}
         >
-          {state.paused ? <Play size={20} fill="currentColor" className="max-[340px]:hidden" /> : <Pause size={20} fill="currentColor" className="max-[340px]:hidden" />}
+          {state.paused ? <Play size={20} fill="currentColor" className="shrink-0 max-[340px]:hidden" /> : <Pause size={20} fill="currentColor" className="shrink-0 max-[340px]:hidden" />}
           {state.paused ? 'Reanudar' : 'Pausar'}
         </Button>
-        <Button variant="primary" className="min-h-13 px-2 text-base" onClick={() => dispatch({ type: 'next' })}>
-          <SkipForward size={20} fill="currentColor" className="max-[340px]:hidden" /> Siguiente
+        <Button variant="primary" className="min-h-13 gap-1.5 px-2 text-base" onClick={() => dispatch({ type: 'next' })}>
+          <SkipForward size={20} fill="currentColor" className="shrink-0 max-[340px]:hidden" /> Siguiente
         </Button>
       </div>
 

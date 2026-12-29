@@ -1,5 +1,5 @@
 import { ChevronDown, Smartphone, Timer } from 'lucide-react'
-import { TURN_OPTIONS, type Config } from '../../domain/config'
+import { ROUND_OPTIONS, TURN_OPTIONS, type Config } from '../../domain/config'
 import { wakeLockSupported } from '../../hooks/useWakeLock'
 import { Card } from '../ui/Card'
 import { Toggle } from '../ui/Toggle'
@@ -16,24 +16,22 @@ export function ConfigCard({ config, onChange }: Props) {
         <Timer size={24} /> Configuración
       </h2>
 
-      <label htmlFor="turn-time" className="mb-2 block text-sm font-semibold text-muted">
-        Tiempo por turno
-      </label>
-      <div className="relative">
-        <select
-          id="turn-time"
-          value={config.turnSeconds}
-          onChange={(e) => onChange({ ...config, turnSeconds: Number(e.target.value) })}
-          className="min-h-12 w-full appearance-none rounded-xl border border-line bg-field px-4 pr-11 text-base focus:border-ink focus:outline-none"
-        >
-          {TURN_OPTIONS.map((o) => (
-            <option key={o.seconds} value={o.seconds}>
-              {o.label}
-            </option>
-          ))}
-        </select>
-        <ChevronDown size={20} className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-muted" />
-      </div>
+      <SelectField
+        id="turn-time"
+        label="Tiempo por turno"
+        value={config.turnSeconds}
+        onChange={(turnSeconds) => onChange({ ...config, turnSeconds })}
+        options={TURN_OPTIONS.map((o) => ({ value: o.seconds, label: o.label }))}
+      />
+
+      <SelectField
+        id="rounds"
+        label="Número de partidas"
+        className="mt-5"
+        value={config.rounds}
+        onChange={(rounds) => onChange({ ...config, rounds })}
+        options={ROUND_OPTIONS.map((o) => ({ value: o.rounds, label: o.label }))}
+      />
 
       <div className="mt-5 flex items-center justify-between gap-3">
         <span className="flex items-center gap-2 font-semibold">
@@ -52,5 +50,39 @@ export function ConfigCard({ config, onChange }: Props) {
           : 'Tu navegador no permite mantener la pantalla activa; desactiva el bloqueo automático del móvil.'}
       </p>
     </Card>
+  )
+}
+
+interface SelectFieldProps {
+  id: string
+  label: string
+  value: number
+  options: { value: number; label: string }[]
+  onChange: (value: number) => void
+  className?: string
+}
+
+function SelectField({ id, label, value, options, onChange, className = '' }: SelectFieldProps) {
+  return (
+    <div className={className}>
+      <label htmlFor={id} className="mb-2 block text-sm font-semibold text-muted">
+        {label}
+      </label>
+      <div className="relative">
+        <select
+          id={id}
+          value={value}
+          onChange={(e) => onChange(Number(e.target.value))}
+          className="min-h-12 w-full appearance-none rounded-xl border border-line bg-field px-4 pr-11 text-base focus:border-ink focus:outline-none"
+        >
+          {options.map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+        <ChevronDown size={20} className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-muted" />
+      </div>
+    </div>
   )
 }

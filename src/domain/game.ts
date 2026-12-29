@@ -148,6 +148,13 @@ export function currentPlayer(state: GameState): Player {
   return state.players[state.currentIndex]
 }
 
+/** Signed score for display, using a true minus sign: +42, −12, 0. */
+export function formatPoints(points: number): string {
+  if (points > 0) return `+${points}`
+  if (points < 0) return `\u2212${-points}`
+  return '0'
+}
+
 export function formatClock(ms: number): string {
   const total = Math.ceil(Math.max(0, ms) / 1000)
   const m = Math.floor(total / 60)

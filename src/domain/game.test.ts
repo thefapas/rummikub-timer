@@ -2,6 +2,7 @@ import {
   createGame,
   currentPlayer,
   formatClock,
+  formatPoints,
   gameReducer,
   leaders,
   totals,
@@ -205,6 +206,12 @@ describe('helpers', () => {
     g = gameReducer(g, { type: 'next' })
     g = gameReducer(g, { type: 'next' })
     expect(upcomingPlayers(g).map((p) => p.name)).toEqual(['Ana', 'Beto'])
+  })
+
+  it('formats signed points', () => {
+    expect(formatPoints(42)).toBe('+42')
+    expect(formatPoints(-12)).toBe('\u221212')
+    expect(formatPoints(0)).toBe('0')
   })
 
   it('formats the clock rounding up partial seconds', () => {

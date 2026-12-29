@@ -86,61 +86,63 @@ body {
   background-size: 6px 6px;
 }
 
-/* A raised plastic tile. */
-.tile {
-  background: var(--tile);
-  border-radius: 1rem;
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.55),
-    0 4px 0 var(--tile-edge),
-    0 10px 18px var(--shadow);
-}
+@layer components {
+  /* A raised plastic tile. */
+  .tile {
+    background: var(--tile);
+    border-radius: 1rem;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.55),
+      0 var(--edge, 4px) 0 var(--tile-edge),
+      0 calc(var(--edge, 4px) * 2.5) calc(var(--edge, 4px) * 4.5) var(--shadow);
+  }
 
-/* A tile you can press. */
-.tile-btn {
-  transition:
-    transform 80ms ease,
-    box-shadow 80ms ease,
-    opacity 120ms;
-}
-.tile-btn:not(:disabled):active {
-  transform: translateY(3px);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.4),
-    0 1px 0 var(--tile-edge),
-    0 3px 6px var(--shadow);
-}
-.tile-btn:disabled {
-  opacity: 0.45;
-}
+  /* A tile you can press. */
+  .tile-btn {
+    transition:
+      transform 80ms ease,
+      box-shadow 80ms ease,
+      opacity 120ms;
+  }
+  .tile-btn:not(:disabled):active {
+    transform: translateY(3px);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.4),
+      0 1px 0 var(--tile-edge),
+      0 3px 6px var(--shadow);
+  }
+  .tile-btn:disabled {
+    opacity: 0.45;
+  }
 
-.tile-ink {
-  background: #23211e;
-  color: #f8f3e6;
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.18),
-    0 4px 0 #0a0908,
-    0 10px 18px var(--shadow);
-}
-.tile-ink:not(:disabled):active {
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.12),
-    0 1px 0 #0a0908,
-    0 3px 6px var(--shadow);
-}
-.dark .tile-ink {
-  background: #f3ecdb;
-  color: #1c1b19;
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.7),
-    0 4px 0 #a39a80,
-    0 10px 18px var(--shadow);
-}
-.dark .tile-ink:not(:disabled):active {
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.5),
-    0 1px 0 #a39a80,
-    0 3px 6px var(--shadow);
+  .tile-ink {
+    background: #23211e;
+    color: #f8f3e6;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.18),
+      0 4px 0 #0a0908,
+      0 10px 18px var(--shadow);
+  }
+  .tile-ink:not(:disabled):active {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.12),
+      0 1px 0 #0a0908,
+      0 3px 6px var(--shadow);
+  }
+  .dark .tile-ink {
+    background: #f3ecdb;
+    color: #1c1b19;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.7),
+      0 4px 0 #a39a80,
+      0 10px 18px var(--shadow);
+  }
+  .dark .tile-ink:not(:disabled):active {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.5),
+      0 1px 0 #a39a80,
+      0 3px 6px var(--shadow);
+  }
 }
 
 @keyframes tile-pulse {

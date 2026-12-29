@@ -97,6 +97,21 @@ body {
       0 calc(var(--edge, 4px) * 2.5) calc(var(--edge, 4px) * 4.5) var(--shadow);
   }
 
+  /* Always-ivory tile (player tiles), with light-theme colors even in dark mode. */
+  .tile-ivory {
+    --tile-edge: #cfc5aa;
+    --shadow: rgb(0 0 0 / 0.35);
+    --pc-red: #c8362f;
+    --pc-blue: #1f5fa8;
+    --pc-ink: #2a2825;
+    --pc-amber: #dc8f1f;
+    --pc-green: #2f8f57;
+    --pc-violet: #7d4bb0;
+    --pc-teal: #1f8f93;
+    --pc-rose: #d4568a;
+    background: #f8f3e6;
+  }
+
   /* A tile you can press. */
   .tile-btn {
     transition:

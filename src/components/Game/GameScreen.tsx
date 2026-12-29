@@ -14,6 +14,7 @@ import { Button } from '../ui/Button'
 import { ConfirmDialog } from '../ui/ConfirmDialog'
 import { IconButton } from '../ui/IconButton'
 import { PlayerTile } from '../ui/PlayerTile'
+import { RoundSummary } from './RoundSummary'
 import { RummiDialog } from './RummiDialog'
 import { TileCountdown } from './TileCountdown'
 import { TileProgress } from './TileProgress'
@@ -36,6 +37,7 @@ export function GameScreen({ initial, keepAwake, onPersist, onExit }: Props) {
   useTurnTimer(state, dispatch)
   useWakeLock(keepAwake && !state.paused)
 
+  const playing = state.phase === 'playing'
   const player = currentPlayer(state)
   const upcoming = upcomingPlayers(state)
   const fraction = remainingFraction(state)
@@ -96,66 +98,74 @@ export function GameScreen({ initial, keepAwake, onPersist, onExit }: Props) {
           </p>
         </div>
         <div className="flex gap-2">
-          <IconButton label="Rummi: terminar la partida" size="sm" onClick={openRummi}>
-            <Trophy size={20} />
-          </IconButton>
+          {playing && (
+            <IconButton label="Rummi: terminar la partida" size="sm" onClick={openRummi}>
+              <Trophy size={20} />
+            </IconButton>
+          )}
           <IconButton label="Salir del juego" danger size="sm" onClick={() => setConfirmExit(true)}>
             <X size={20} />
           </IconButton>
         </div>
       </header>
 
-      {/* The card is a size container: everything inside scales with the space left. */}
-      <section className="turn-card tile min-h-0 flex-1 p-3">
-        <div className="flex h-full flex-col items-center justify-evenly">
-          <span className="turn-label text-xs font-semibold tracking-wide text-muted uppercase">Turno de</span>
-          <div
-            className="flex max-w-full items-center gap-[calc(var(--th)*0.2)] [--th:min(20cqh,30cqw)]"
-            aria-live="polite"
-          >
-            <PlayerTile player={player} size="fluid" />
-            <span
-              className="min-w-0 truncate font-display font-bold"
-              style={{ fontSize: 'calc(var(--th) * 0.55)' }}
+      {playing ? (
+        <>
+        {/* The card is a size container: everything inside scales with the space left. */}
+        <section className="turn-card tile min-h-0 flex-1 p-3">
+          <div className="flex h-full flex-col items-center justify-evenly">
+            <span className="turn-label text-xs font-semibold tracking-wide text-muted uppercase">Turno de</span>
+            <div
+              className="flex max-w-full items-center gap-[calc(var(--th)*0.2)] [--th:min(20cqh,30cqw)]"
+              aria-live="polite"
             >
-              {player.name}
-            </span>
+              <PlayerTile player={player} size="fluid" />
+              <span
+                className="min-w-0 truncate font-display font-bold"
+                style={{ fontSize: 'calc(var(--th) * 0.55)' }}
+              >
+                {player.name}
+              </span>
+            </div>
+
+            <TileCountdown remainingMs={state.remainingMs} tone={tone} paused={state.paused} />
+            <TileProgress fraction={fraction} tone={tone} />
+
+            <p className="text-xs text-muted">
+              {state.paused ? 'En pausa' : `Turno ${state.turn}`} · {state.turnMs / 1000} s por turno
+            </p>
           </div>
+        </section>
 
-          <TileCountdown remainingMs={state.remainingMs} tone={tone} paused={state.paused} />
-          <TileProgress fraction={fraction} tone={tone} />
-
-          <p className="text-xs text-muted">
-            {state.paused ? 'En pausa' : `Turno ${state.turn}`} · {state.turnMs / 1000} s por turno
-          </p>
+        <div className="grid shrink-0 grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)] gap-2.5">
+          <IconButton
+            label="Deshacer turno"
+            size="free"
+            className="min-h-13 w-12"
+            disabled={state.history.length === 0}
+            onClick={() => dispatch({ type: 'undo' })}
+          >
+            <Undo2 size={22} />
+          </IconButton>
+          <Button
+            className="min-h-13 gap-1.5 px-2 text-base"
+            onClick={() => dispatch({ type: state.paused ? 'resume' : 'pause' })}
+          >
+            {state.paused ? <Play size={20} fill="currentColor" className="shrink-0 max-[340px]:hidden" /> : <Pause size={20} fill="currentColor" className="shrink-0 max-[340px]:hidden" />}
+            {state.paused ? 'Reanudar' : 'Pausar'}
+          </Button>
+          <Button variant="primary" className="min-h-13 gap-1.5 px-2 text-base" onClick={() => dispatch({ type: 'next' })}>
+            <SkipForward size={20} fill="currentColor" className="shrink-0 max-[340px]:hidden" /> Siguiente
+          </Button>
         </div>
-      </section>
 
-      <div className="grid shrink-0 grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)] gap-2.5">
-        <IconButton
-          label="Deshacer turno"
-          size="free"
-          className="min-h-13 w-12"
-          disabled={state.history.length === 0}
-          onClick={() => dispatch({ type: 'undo' })}
-        >
-          <Undo2 size={22} />
-        </IconButton>
-        <Button
-          className="min-h-13 gap-1.5 px-2 text-base"
-          onClick={() => dispatch({ type: state.paused ? 'resume' : 'pause' })}
-        >
-          {state.paused ? <Play size={20} fill="currentColor" className="shrink-0 max-[340px]:hidden" /> : <Pause size={20} fill="currentColor" className="shrink-0 max-[340px]:hidden" />}
-          {state.paused ? 'Reanudar' : 'Pausar'}
-        </Button>
-        <Button variant="primary" className="min-h-13 gap-1.5 px-2 text-base" onClick={() => dispatch({ type: 'next' })}>
-          <SkipForward size={20} fill="currentColor" className="shrink-0 max-[340px]:hidden" /> Siguiente
-        </Button>
-      </div>
-
-      <div className="shrink-0">
-        <UpcomingPlayers players={upcoming} />
-      </div>
+        <div className="shrink-0">
+          <UpcomingPlayers players={upcoming} />
+        </div>
+        </>
+      ) : (
+        <RoundSummary state={state} onNextRound={() => dispatch({ type: 'nextRound' })} onExit={onExit} />
+      )}
 
       <RummiDialog
         open={rummiOpen}
